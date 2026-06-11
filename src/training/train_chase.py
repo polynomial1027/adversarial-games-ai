@@ -16,7 +16,8 @@ def train(episodes: int = 1000):
 
     env = ChaseEnv(render_mode=False)
     predator = DQNAgent(state_size=6, action_size=5)
-    evader = RandomAgent(action_size=5)
+    from src.agents.heuristic_agent import ChaseEvaderHeuristic
+    evader = ChaseEvaderHeuristic()
 
     csv_path = "runs/chase/train_chase.csv"
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
