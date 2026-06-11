@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import os
+import time
 
 from tqdm import tqdm
 
@@ -64,6 +65,10 @@ def train(episodes: int = 1000):
             recent_steps.append(steps)
             recent_catches.append(int(info.get("caught", False)))
 
+            # ===== 每50轮做一次可视化 =====
+            if ep % 50 == 0:
+                run_demo(ep, predator, evader)
+
             if ep % 10 == 0:
                 window = min(100, len(recent_rewards))
 
@@ -98,6 +103,27 @@ def train(episodes: int = 1000):
     evader.save("checkpoints/chase/evader_final.pth")
     print(f"Training CSV saved to: {csv_path}")
     print("Final checkpoint saved to: checkpoints/chase/evader_final.pth")
+
+
+def run_demo(ep, predator, evader):
+    print(f"\n🎮 Rendering Episode {ep}")
+
+    demo_env = ChaseEnv(render_mode=True)
+    state_pred, state_eva = demo_env.reset()
+
+    done = False
+    while not done:
+        action_pred = predator.choose_action(state_pred, training=False)
+        action_eva = evader.choose_action(state_eva)
+
+        state_pred, state_eva, _, _, done, info = demo_env.step(
+            action_pred, action_eva
+        )
+
+        demo_env.render()
+        time.sleep(0.1)
+
+    demo_env.close()
 
 
 if __name__ == "__main__":
