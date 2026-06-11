@@ -108,3 +108,8 @@ class DQNAgent:
         self.q_net.load_state_dict(checkpoint["q_net"])
         self.target_net.load_state_dict(checkpoint["target_net"])
         self.epsilon = checkpoint.get("epsilon", self.config.epsilon_end)
+
+    def freeze(self):
+        self.q_net.eval()
+        for p in self.q_net.parameters():
+            p.requires_grad = False
