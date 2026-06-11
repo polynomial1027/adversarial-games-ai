@@ -23,6 +23,10 @@ def train(episodes: int = 1000):
         writer = csv.DictWriter(f, fieldnames=["episode", "reward", "steps", "caught", "epsilon", "loss"])
         writer.writeheader()
 
+        recent_rewards = []
+        recent_steps = []
+        recent_catches = []
+
         for ep in tqdm(range(1, episodes + 1), desc="Training Chase Predator"):
             state_pred, state_eva = env.reset()
             done = False
@@ -52,8 +56,40 @@ def train(episodes: int = 1000):
                 "loss": "" if last_loss is None else round(last_loss, 6),
             })
 
+            recent_rewards.append(total_reward)
+            recent_steps.append(steps)
+            recent_catches.append(int(info.get("caught", False)))
+
+            if ep % 10 == 0:
+                window = min(100, len(recent_rewards))
+
+                avg_reward = sum(recent_rewards[-window:]) / window
+                avg_steps = sum(recent_steps[-window:]) / window
+                catch_rate = sum(recent_catches[-window:]) / window
+
+                loss_str = "N/A" if last_loss is None else f"{last_loss:.4f}"
+
+                print(
+                    f"\nEpisode {ep:4d} | "
+                    f"Reward={total_reward:6.2f} | "
+                    f"Steps={steps:3d} | "
+                    f"Caught={info.get('caught', False)} | "
+                    f"AvgReward={avg_reward:7.2f} | "
+                    f"AvgSteps={avg_steps:5.1f} | "
+                    f"CatchRate={catch_rate*100:5.1f}% | "
+                    f"Epsilon={predator.epsilon:.3f} | "
+                    f"Loss={loss_str}"
+                )
+
             if ep % 200 == 0:
                 predator.save(f"checkpoints/chase/predator_ep_{ep}.pth")
+
+    print("\n========== Training Summary ==========")
+    print(f"Total Episodes : {episodes}")
+    print(f"Average Reward : {sum(recent_rewards)/len(recent_rewards):.2f}")
+    print(f"Average Steps  : {sum(recent_steps)/len(recent_steps):.2f}")
+    print(f"Catch Rate     : {100*sum(recent_catches)/len(recent_catches):.2f}%")
+    print("======================================")
 
     predator.save("checkpoints/chase/predator_final.pth")
     print(f"Training CSV saved to: {csv_path}")
