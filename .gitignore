@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large generated files
+checkpoints/**/*.pth
+runs/**/*.csv
+results/**/*.png
+results/**/*.gif
+results/**/*.mp4
+
+# Keep folder placeholders
+!checkpoints/**/.gitkeep
+!runs/**/.gitkeep
+!results/**/.gitkeep
